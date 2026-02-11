@@ -12,6 +12,12 @@ import renault.group.garage_management.domain.port.out.GarageRepositoryPort;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Application service for garage management.
+ *
+ * <p>Provides CRUD operations and search capabilities (by vehicle model / accessory name).
+ * Methods run within a transaction ({@code @Transactional}).</p>
+ */
 @Service
 @Transactional
 public class GarageService implements GarageServicePort {
@@ -22,11 +28,25 @@ public class GarageService implements GarageServicePort {
         this.garageRepository = garageRepository;
     }
 
+    /**
+     * Creates a new garage.
+     *
+     * @param garage garage to persist
+     * @return persisted garage
+     */
     @Override
     public Garage createGarage(Garage garage) {
         return garageRepository.save(garage);
     }
 
+    /**
+     * Updates an existing garage.
+     *
+     * @param id garage identifier
+     * @param garage new values
+     * @return updated garage
+     * @throws ResourceNotFoundException if the garage doesn't exist
+     */
     @Override
     public Garage updateGarage(Long id, Garage garage) {
         Garage existingGarage = garageRepository.findById(id)
@@ -41,6 +61,12 @@ public class GarageService implements GarageServicePort {
         return garageRepository.save(existingGarage);
     }
 
+    /**
+     * Deletes a garage.
+     *
+     * @param id garage identifier
+     * @throws ResourceNotFoundException if the garage doesn't exist
+     */
     @Override
     public void deleteGarage(Long id) {
         if (!garageRepository.existsById(id)) {
@@ -49,21 +75,45 @@ public class GarageService implements GarageServicePort {
         garageRepository.deleteById(id);
     }
 
+    /**
+     * Finds a garage by its identifier.
+     *
+     * @param id garage identifier
+     * @return optional garage
+     */
     @Override
     public Optional<Garage> getGarageById(Long id) {
         return garageRepository.findById(id);
     }
 
+    /**
+     * Lists all garages with pagination and sorting.
+     *
+     * @param pageable pagination/sorting
+     * @return page of garages
+     */
     @Override
     public Page<Garage> getAllGarages(Pageable pageable) {
         return garageRepository.findAll(pageable);
     }
 
+    /**
+     * Finds garages by vehicle model.
+     *
+     * @param vehicleModel vehicle model
+     * @return list of matching garages
+     */
     @Override
     public List<Garage> findGaragesByVehicleModel(String vehicleModel) {
         return garageRepository.findByVehicleModel(vehicleModel);
     }
 
+    /**
+     * Finds garages by accessory name.
+     *
+     * @param accessoryName accessory name
+     * @return list of matching garages
+     */
     @Override
     public List<Garage> findGaragesByAccessoryName(String accessoryName) {
         return garageRepository.findByAccessoryName(accessoryName);

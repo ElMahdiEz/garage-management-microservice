@@ -14,6 +14,11 @@ import renault.group.garage_management.infrastructure.web.mapper.AccessoryMapper
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * REST controller exposing the API used to manage {@link renault.group.garage_management.domain.model.Accessory} resources.
+ * <p>
+ * Base path: {@code /api/accessories}.
+ */
 @RestController
 @RequestMapping("/api/accessories")
 public class AccessoryController {
@@ -26,6 +31,12 @@ public class AccessoryController {
         this.mapper = mapper;
     }
 
+    /**
+     * Retrieves an accessory by its identifier.
+     *
+     * @param id accessory identifier
+     * @return 200 with the accessory, or 404 if it doesn't exist
+     */
     @GetMapping("/{id}")
     public ResponseEntity<AccessoryResponse> getAccessoryById(@PathVariable Long id) {
         return accessoryService.getAccessoryById(id)
@@ -33,6 +44,12 @@ public class AccessoryController {
                 .orElseThrow(() -> new ResourceNotFoundException(Accessory.class.getName(), id));
     }
 
+    /**
+     * Lists the accessories for a vehicle.
+     *
+     * @param vehicleId vehicle identifier
+     * @return 200 with the list (possibly empty), or 404 if the vehicle doesn't exist
+     */
     @GetMapping("/vehicle/{vehicleId}")
     public ResponseEntity<List<AccessoryResponse>> getAccessoriesByVehicle(@PathVariable Long vehicleId) {
         List<AccessoryResponse> accessories = accessoryService.getAccessoriesByVehicleId(vehicleId).stream()
@@ -41,6 +58,12 @@ public class AccessoryController {
         return ResponseEntity.ok(accessories);
     }
 
+    /**
+     * Creates an accessory attached to a vehicle.
+     *
+     * @param request creation payload (validated with {@code @Valid})
+     * @return 201 with the created accessory
+     */
     @PostMapping
     public ResponseEntity<AccessoryResponse> createAccessory(@Valid @RequestBody AccessoryRequest request) {
         Accessory accessory = mapper.toEntity(request);
@@ -48,6 +71,15 @@ public class AccessoryController {
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toResponse(createdAccessory));
     }
 
+    /**
+     * Updates an accessory.
+     * <p>
+     * If the vehicle changes, the new vehicle must exist.
+     *
+     * @param id accessory identifier
+     * @param request update payload (validated with {@code @Valid})
+     * @return 200 with the updated accessory, or 404 if the accessory (or the new vehicle) doesn't exist
+     */
     @PutMapping("/{id}")
     public ResponseEntity<AccessoryResponse> updateAccessory(@PathVariable Long id,
                                                              @Valid @RequestBody AccessoryRequest request) {
@@ -56,6 +88,12 @@ public class AccessoryController {
         return ResponseEntity.ok(mapper.toResponse(updatedAccessory));
     }
 
+    /**
+     * Deletes an accessory.
+     *
+     * @param id accessory identifier
+     * @return 204 if deleted, or 404 if it doesn't exist
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteAccessory(@PathVariable Long id) {
         accessoryService.deleteAccessory(id);

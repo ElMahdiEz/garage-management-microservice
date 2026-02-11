@@ -5,6 +5,14 @@ import jakarta.persistence.*;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * JPA entity representing a vehicle.
+ * <p>
+ * Mapping: table {@code vehicles}.
+ * {@code garage} and {@code accessories} relations are lazily loaded (LAZY).
+ * <p>
+ * Identity: equals/hashCode are based on {@link #id}.
+ */
 @Entity
 @Table(name = "vehicles")
 public class Vehicle {

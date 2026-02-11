@@ -12,6 +12,11 @@ import renault.group.garage_management.domain.port.out.VehicleRepositoryPort;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Application service for accessory management.
+ *
+ * <p>Key rule: an accessory is always attached to an existing vehicle.</p>
+ */
 @Service
 @Transactional
 public class AccessoryService implements AccessoryServicePort {
@@ -24,6 +29,13 @@ public class AccessoryService implements AccessoryServicePort {
         this.vehicleRepository = vehicleRepository;
     }
 
+    /**
+     * Creates an accessory.
+     *
+     * @param accessory accessory to persist (must reference an existing vehicle)
+     * @return persisted accessory
+     * @throws ResourceNotFoundException if the referenced vehicle doesn't exist
+     */
     @Override
     public Accessory createAccessory(Accessory accessory) {
         Vehicle vehicle = accessory.getVehicle();
@@ -32,6 +44,16 @@ public class AccessoryService implements AccessoryServicePort {
         return accessoryRepository.save(accessory);
     }
 
+    /**
+     * Updates an accessory.
+     *
+     * <p>If the vehicle changes, the new vehicle must exist.</p>
+     *
+     * @param id accessory identifier
+     * @param accessory new values
+     * @return updated accessory
+     * @throws ResourceNotFoundException if the accessory (or the referenced vehicle) doesn't exist
+     */
     @Override
     public Accessory updateAccessory(Long id, Accessory accessory) {
         Accessory existingAccessory = accessoryRepository.findById(id)
@@ -43,6 +65,7 @@ public class AccessoryService implements AccessoryServicePort {
         Vehicle existingVehicle = existingAccessory.getVehicle();
         Long existingVehicleId = existingVehicle != null ? existingVehicle.getId() : null;
 
+        // If the vehicle is changed, validate the new one exists and update the association
         if (newVehicleId != null && !newVehicleId.equals(existingVehicleId)) {
             validateVehicleExists(newVehicleId);
             Vehicle loadedVehicle = vehicleRepository.findById(newVehicleId)
@@ -58,6 +81,12 @@ public class AccessoryService implements AccessoryServicePort {
         return accessoryRepository.save(existingAccessory);
     }
 
+    /**
+     * Deletes an accessory.
+     *
+     * @param id accessory identifier
+     * @throws ResourceNotFoundException if the accessory doesn't exist
+     */
     @Override
     public void deleteAccessory(Long id) {
         if (!accessoryRepository.existsById(id)) {
@@ -66,17 +95,36 @@ public class AccessoryService implements AccessoryServicePort {
         accessoryRepository.deleteById(id);
     }
 
+    /**
+     * Gets an accessory by its identifier.
+     *
+     * @param id accessory identifier
+     * @return optional accessory
+     */
     @Override
     public Optional<Accessory> getAccessoryById(Long id) {
         return accessoryRepository.findById(id);
     }
 
+    /**
+     * Gets the list of accessories for a given vehicle.
+     *
+     * @param vehicleId vehicle identifier
+     * @return accessory list for the vehicle
+     * @throws ResourceNotFoundException if the vehicle doesn't exist
+     */
     @Override
     public List<Accessory> getAccessoriesByVehicleId(Long vehicleId) {
         validateVehicleExists(vehicleId);
         return accessoryRepository.findByVehicleId(vehicleId);
     }
 
+    /**
+     * Validates that a vehicle with the given identifier exists.
+     *
+     * @param vehicleId vehicle identifier
+     * @throws ResourceNotFoundException if the vehicle doesn't exist
+     */
     private void validateVehicleExists(Long vehicleId) {
         if (vehicleId == null || !vehicleRepository.existsById(vehicleId)) {
             throw new ResourceNotFoundException(Vehicle.class.getName(), vehicleId);

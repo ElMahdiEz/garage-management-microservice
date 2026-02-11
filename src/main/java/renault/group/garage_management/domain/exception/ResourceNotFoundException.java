@@ -1,5 +1,10 @@
 package renault.group.garage_management.domain.exception;
 
+/**
+ * Exception thrown when an expected resource does not exist.
+ * <p>
+ * Typically mapped to HTTP 404 by the global exception handler in the web infrastructure layer.
+ */
 public class ResourceNotFoundException extends RuntimeException {
 
     private final String resourceName;

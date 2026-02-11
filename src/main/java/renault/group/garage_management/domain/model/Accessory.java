@@ -4,6 +4,11 @@ import jakarta.persistence.*;
 
 import java.util.Objects;
 
+/**
+ * JPA entity representing an accessory associated with a {@link Vehicle}.
+ * <p>
+ * Mapping: table {@code accessories}. Each accessory is attached to a vehicle (Many-To-One relationship).
+ */
 @Entity
 @Table(name = "accessories")
 public class Accessory {

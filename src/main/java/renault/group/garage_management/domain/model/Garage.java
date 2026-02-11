@@ -8,6 +8,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * JPA entity representing a garage.
+ * <p>
+ * Mapping: table {@code garages}. The maximum vehicle capacity is defined by
+ * {@link #MAX_VEHICLE_CAPACITY} and is used in business validation when creating/updating vehicles.
+ * <p>
+ * Note: {@link #openingHours} is marked as {@code @Transient} (not persisted) in the current version.
+ */
 @Entity
 @Table(name = "garages")
 public class Garage {

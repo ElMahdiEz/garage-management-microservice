@@ -17,6 +17,11 @@ import renault.group.garage_management.infrastructure.web.mapper.GarageMapper;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * REST controller exposing the API used to manage {@link Garage} resources.
+ * <p>
+ * Base path: {@code /api/garages}.
+ */
 @RestController
 @RequestMapping("/api/garages")
 public class GarageController {
@@ -29,6 +34,12 @@ public class GarageController {
         this.mapper = mapper;
     }
 
+    /**
+     * Retrieves a garage by its identifier.
+     *
+     * @param id garage identifier
+     * @return 200 with the resource, or 404 if the garage doesn't exist
+     */
     @GetMapping("/{id}")
     public ResponseEntity<GarageResponse> getGarageById(@PathVariable Long id) {
         return garageService.getGarageById(id)
@@ -36,6 +47,12 @@ public class GarageController {
                 .orElseThrow(() -> new ResourceNotFoundException(Garage.class.getName(), id));
     }
 
+    /**
+     * Returns a paged list of garages.
+     *
+     * @param pageable pagination/sorting settings (default: size=10, sort by name)
+     * @return 200 with a page of garages
+     */
     @GetMapping
     public ResponseEntity<Page<GarageResponse>> getAllGarages(@PageableDefault(size = 10, sort = "name") Pageable pageable) {
         Page<GarageResponse> garages = garageService.getAllGarages(pageable)
@@ -43,6 +60,12 @@ public class GarageController {
         return ResponseEntity.ok(garages);
     }
 
+    /**
+     * Creates a garage.
+     *
+     * @param request creation payload (validated with {@code @Valid})
+     * @return 201 with the created garage
+     */
     @PostMapping
     public ResponseEntity<GarageResponse> createGarage(@Valid @RequestBody GarageRequest request) {
         Garage garage = mapper.toEntity(request);
@@ -50,6 +73,13 @@ public class GarageController {
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toResponse(createdGarage));
     }
 
+    /**
+     * Updates an existing garage.
+     *
+     * @param id garage identifier
+     * @param request update payload (validated with {@code @Valid})
+     * @return 200 with the updated garage, or 404 if the garage doesn't exist
+     */
     @PutMapping("/{id}")
     public ResponseEntity<GarageResponse> updateGarage(@PathVariable Long id, @Valid @RequestBody GarageRequest request) {
         Garage garage = mapper.toEntity(request);
@@ -57,12 +87,24 @@ public class GarageController {
         return ResponseEntity.ok(mapper.toResponse(updatedGarage));
     }
 
+    /**
+     * Deletes a garage.
+     *
+     * @param id garage identifier
+     * @return 204 if deleted, or 404 if the garage doesn't exist
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteGarage(@PathVariable Long id) {
         garageService.deleteGarage(id);
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Searches garages that contain at least one vehicle with the given model.
+     *
+     * @param model vehicle model (query parameter)
+     * @return 200 with the list (possibly empty)
+     */
     @GetMapping("/search/vehicle-model")
     public ResponseEntity<List<GarageResponse>> searchByVehicleModel(@RequestParam String model) {
         List<GarageResponse> garages = garageService.findGaragesByVehicleModel(model).stream()
@@ -71,6 +113,12 @@ public class GarageController {
         return ResponseEntity.ok(garages);
     }
 
+    /**
+     * Searches garages that contain at least one accessory matching the provided name.
+     *
+     * @param name accessory name (or fragment)
+     * @return 200 with the list (possibly empty)
+     */
     @GetMapping("/search/accessory")
     public ResponseEntity<List<GarageResponse>> searchByAccessory(@RequestParam String name) {
         List<GarageResponse> garages = garageService.findGaragesByAccessoryName(name).stream()
