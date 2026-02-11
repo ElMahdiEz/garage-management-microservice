@@ -1,5 +1,12 @@
 package renault.group.garage_management.infrastructure.web.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -9,6 +16,7 @@ import renault.group.garage_management.domain.model.Accessory;
 import renault.group.garage_management.domain.port.in.AccessoryServicePort;
 import renault.group.garage_management.infrastructure.web.dto.AccessoryRequest;
 import renault.group.garage_management.infrastructure.web.dto.AccessoryResponse;
+import renault.group.garage_management.infrastructure.web.exception.GlobalExceptionHandler;
 import renault.group.garage_management.infrastructure.web.mapper.AccessoryMapper;
 
 import java.util.List;
@@ -21,6 +29,7 @@ import static renault.group.garage_management.constants.ConstantUtils.API_ACCESS
  * <p>
  * Base path: {@code /api/accessories}.
  */
+@Tag(name = "Accessories", description = "Endpoints for managing accessories")
 @RestController
 @RequestMapping(API_ACCESSORIES)
 public class AccessoryController {
@@ -39,6 +48,14 @@ public class AccessoryController {
      * @param id accessory identifier
      * @return 200 with the accessory, or 404 if it doesn't exist
      */
+    @Operation(summary = "Get accessory by id", description = "Returns an accessory by its identifier.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Accessory found"),
+            @ApiResponse(responseCode = "404", description = "Accessory not found",
+                    content = @Content(schema = @Schema(implementation = GlobalExceptionHandler.ErrorResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Internal server error",
+                    content = @Content(schema = @Schema(implementation = GlobalExceptionHandler.ErrorResponse.class)))
+    })
     @GetMapping("/{id}")
     public ResponseEntity<AccessoryResponse> getAccessoryById(@PathVariable Long id) {
         return accessoryService.getAccessoryById(id)
@@ -52,6 +69,14 @@ public class AccessoryController {
      * @param vehicleId vehicle identifier
      * @return 200 with the list (possibly empty), or 404 if the vehicle doesn't exist
      */
+    @Operation(summary = "List accessories for a vehicle", description = "Returns all accessories attached to a vehicle.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Accessories returned"),
+            @ApiResponse(responseCode = "404", description = "Vehicle not found",
+                    content = @Content(schema = @Schema(implementation = GlobalExceptionHandler.ErrorResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Internal server error",
+                    content = @Content(schema = @Schema(implementation = GlobalExceptionHandler.ErrorResponse.class)))
+    })
     @GetMapping("/vehicle/{vehicleId}")
     public ResponseEntity<List<AccessoryResponse>> getAccessoriesByVehicle(@PathVariable Long vehicleId) {
         List<AccessoryResponse> accessories = accessoryService.getAccessoriesByVehicleId(vehicleId).stream()
@@ -66,6 +91,16 @@ public class AccessoryController {
      * @param request creation payload (validated with {@code @Valid})
      * @return 201 with the created accessory
      */
+    @Operation(summary = "Create an accessory", description = "Creates an accessory attached to an existing vehicle.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Accessory created"),
+            @ApiResponse(responseCode = "400", description = "Validation error",
+                    content = @Content(schema = @Schema(implementation = GlobalExceptionHandler.ErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Vehicle not found",
+                    content = @Content(schema = @Schema(implementation = GlobalExceptionHandler.ErrorResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Internal server error",
+                    content = @Content(schema = @Schema(implementation = GlobalExceptionHandler.ErrorResponse.class)))
+    })
     @PostMapping
     public ResponseEntity<AccessoryResponse> createAccessory(@Valid @RequestBody AccessoryRequest request) {
         Accessory accessory = mapper.toEntity(request);
@@ -82,6 +117,16 @@ public class AccessoryController {
      * @param request update payload (validated with {@code @Valid})
      * @return 200 with the updated accessory, or 404 if the accessory (or the new vehicle) doesn't exist
      */
+    @Operation(summary = "Update an accessory", description = "Updates an accessory. If the vehicle changes, the new vehicle must exist.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Accessory updated"),
+            @ApiResponse(responseCode = "400", description = "Validation error",
+                    content = @Content(schema = @Schema(implementation = GlobalExceptionHandler.ErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Accessory (or vehicle) not found",
+                    content = @Content(schema = @Schema(implementation = GlobalExceptionHandler.ErrorResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Internal server error",
+                    content = @Content(schema = @Schema(implementation = GlobalExceptionHandler.ErrorResponse.class)))
+    })
     @PutMapping("/{id}")
     public ResponseEntity<AccessoryResponse> updateAccessory(@PathVariable Long id,
                                                              @Valid @RequestBody AccessoryRequest request) {
@@ -96,6 +141,14 @@ public class AccessoryController {
      * @param id accessory identifier
      * @return 204 if deleted, or 404 if it doesn't exist
      */
+    @Operation(summary = "Delete an accessory", description = "Deletes an accessory by its identifier.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Accessory deleted"),
+            @ApiResponse(responseCode = "404", description = "Accessory not found",
+                    content = @Content(schema = @Schema(implementation = GlobalExceptionHandler.ErrorResponse.class))),
+            @ApiResponse(responseCode = "500", description = "Internal server error",
+                    content = @Content(schema = @Schema(implementation = GlobalExceptionHandler.ErrorResponse.class)))
+    })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteAccessory(@PathVariable Long id) {
         accessoryService.deleteAccessory(id);
