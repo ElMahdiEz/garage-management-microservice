@@ -6,7 +6,9 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
 import renault.group.garage_management.domain.event.VehicleCreatedEvent;
 import renault.group.garage_management.domain.port.out.VehicleEventPublisher;
-import renault.group.garage_management.infrastructure.config.RabbitMQConfig;
+
+import static renault.group.garage_management.constants.ConstantUtils.VEHICLE_EXCHANGE;
+import static renault.group.garage_management.constants.ConstantUtils.VEHICLE_CREATED_ROUTING_KEY;
 
 @Component
 public class VehicleEventPublisherAdapter implements VehicleEventPublisher {
@@ -24,8 +26,8 @@ public class VehicleEventPublisherAdapter implements VehicleEventPublisher {
         log.info("Publication de l'événement vers RabbitMQ: {}", event);
 
         rabbitTemplate.convertAndSend(
-                RabbitMQConfig.VEHICLE_EXCHANGE,
-                RabbitMQConfig.VEHICLE_CREATED_ROUTING_KEY,
+                VEHICLE_EXCHANGE,
+                VEHICLE_CREATED_ROUTING_KEY,
                 event
         );
 

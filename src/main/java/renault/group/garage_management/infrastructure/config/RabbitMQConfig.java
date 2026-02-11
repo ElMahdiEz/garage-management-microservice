@@ -11,12 +11,12 @@ import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import static renault.group.garage_management.constants.ConstantUtils.VEHICLE_CREATED_QUEUE;
+import static renault.group.garage_management.constants.ConstantUtils.VEHICLE_CREATED_ROUTING_KEY;
+import static renault.group.garage_management.constants.ConstantUtils.VEHICLE_EXCHANGE;
+
 @Configuration
 public class RabbitMQConfig {
-
-    public static final String VEHICLE_EXCHANGE = "vehicle.exchange";
-    public static final String VEHICLE_CREATED_QUEUE = "vehicle.created.queue";
-    public static final String VEHICLE_CREATED_ROUTING_KEY = "vehicle.created";
 
     @Bean
     public TopicExchange vehicleExchange() {

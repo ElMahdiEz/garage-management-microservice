@@ -14,13 +14,15 @@ import renault.group.garage_management.infrastructure.web.mapper.AccessoryMapper
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static renault.group.garage_management.constants.ConstantUtils.API_ACCESSORIES;
+
 /**
  * REST controller exposing the API used to manage {@link renault.group.garage_management.domain.model.Accessory} resources.
  * <p>
  * Base path: {@code /api/accessories}.
  */
 @RestController
-@RequestMapping("/api/accessories")
+@RequestMapping(API_ACCESSORIES)
 public class AccessoryController {
 
     private final AccessoryServicePort accessoryService;

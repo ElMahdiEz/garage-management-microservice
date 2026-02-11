@@ -17,13 +17,15 @@ import renault.group.garage_management.infrastructure.web.mapper.GarageMapper;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static renault.group.garage_management.constants.ConstantUtils.API_GARAGES;
+
 /**
  * REST controller exposing the API used to manage {@link Garage} resources.
  * <p>
  * Base path: {@code /api/garages}.
  */
 @RestController
-@RequestMapping("/api/garages")
+@RequestMapping(API_GARAGES)
 public class GarageController {
 
     private final GarageServicePort garageService;

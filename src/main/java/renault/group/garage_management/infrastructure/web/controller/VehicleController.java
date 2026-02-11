@@ -15,6 +15,8 @@ import renault.group.garage_management.infrastructure.web.mapper.VehicleMapper;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static renault.group.garage_management.constants.ConstantUtils.API_VEHICLES;
+
 /**
  * REST controller exposing the API used to manage {@link Vehicle} resources.
  * <p>
@@ -25,7 +27,7 @@ import java.util.stream.Collectors;
  * handled by {@link renault.group.garage_management.infrastructure.web.exception.GlobalExceptionHandler}.
  */
 @RestController
-@RequestMapping("/api/vehicles")
+@RequestMapping(API_VEHICLES)
 public class VehicleController {
 
     private final VehicleServicePort vehicleService;

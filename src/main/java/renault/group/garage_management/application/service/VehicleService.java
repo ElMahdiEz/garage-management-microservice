@@ -15,6 +15,10 @@ import renault.group.garage_management.domain.port.out.VehicleRepositoryPort;
 import java.util.List;
 import java.util.Optional;
 
+import static renault.group.garage_management.constants.ConstantUtils.ERROR_GARAGE_CAPACITY_EXCEEDED;
+import static renault.group.garage_management.constants.ConstantUtils.ERROR_INVALID_GARAGE_IDS;
+import static renault.group.garage_management.constants.ConstantUtils.ERROR_INVALID_MODEL;
+
 /**
  * Application service implementing the "vehicle management" use cases.
  * <p>
@@ -167,10 +171,10 @@ public class VehicleService implements VehicleServicePort {
     @Override
     public List<Vehicle> getVehiclesByModelInGarages(String model, List<Long> garageIds) {
         if (model == null || model.isBlank()) {
-            throw new BusinessException("INVALID_MODEL", "Le modèle est obligatoire");
+            throw new BusinessException(ERROR_INVALID_MODEL, "Le modèle est obligatoire");
         }
         if (garageIds == null || garageIds.isEmpty()) {
-            throw new BusinessException("INVALID_GARAGE_IDS", "La liste des garages est obligatoire");
+            throw new BusinessException(ERROR_INVALID_GARAGE_IDS, "La liste des garages est obligatoire");
         }
 
         return vehicleRepository.findByModelInGarageIds(model, garageIds);
@@ -196,7 +200,7 @@ public class VehicleService implements VehicleServicePort {
     private void validateGarageCapacity(Long garageId) {
         long currentCount = vehicleRepository.countByGarageId(garageId);
         if (currentCount >= Garage.MAX_VEHICLE_CAPACITY) {
-            throw new BusinessException("GARAGE_CAPACITY_EXCEEDED",
+            throw new BusinessException(ERROR_GARAGE_CAPACITY_EXCEEDED,
                     String.format("Le garage avec l'id %d a atteint sa capacité maximale de %d véhicules",
                             garageId, Garage.MAX_VEHICLE_CAPACITY));
         }
